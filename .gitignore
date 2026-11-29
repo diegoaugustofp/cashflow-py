@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ==========================================
+# Customizações do projeto cashflow-py
+# ==========================================
+*.db
+*.sqlite
+data/*.db
+.idea/
+*.csv
+*.xlsx
