@@ -1,10 +1,10 @@
-# 💸 cashflow-py
+# cashflow-py
 
 Sistema de gestão de despesas e receitas pessoais desenvolvido em **Python 3.10**. O projeto tem como objetivo auxiliar no acompanhamento da evolução financeira, promovendo a organização e a educação financeira por meio do controle de orçamentos e previsões.
 
 ---
 
-## 🚀 Funcionalidades
+## Funcionalidades
 
 - **Controle de Despesas e Receitas:** Registro detalhado com data de referência, data de movimento e status (`Pago/Recebido` ou `Previsto`).
 - **Categorização Inteligente:** Classificação de gastos por categoria, natureza e forma de pagamento (Pix, Crédito, Boleto, etc.).
@@ -13,11 +13,13 @@ Sistema de gestão de despesas e receitas pessoais desenvolvido em **Python 3.10
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## Tecnologias Utilizadas
 
 - **Linguagem:** Python 3.14
 - **Banco de Dados:** *SQLite*
 - **Bibliotecas Principais:** *Pandas, SQLAlchemy, FastAPI, Streamlit e Pytest*
+- [Arquitetura do Sistema](docs/arquitetura.md).
+
 
 ---
 
@@ -58,7 +60,7 @@ cashflow-py/
 ``` 
 
 
-## 🗄️ Modelagem do Banco de Dados
+## Modelagem do Banco de Dados
 
 Abaixo está o Diagrama Entidade-Relacionamento (DER) que estrutura a base de dados da aplicação:
 
@@ -68,7 +70,7 @@ erDiagram
     CATEGORIA {
         int id PK
         string nome
-        double orcamento_mensal
+        decimal orcamento_mensal
         string tipo "Dívida, Investimento, Reserva, Vazio"
         date validade
     }
@@ -85,12 +87,12 @@ erDiagram
     }
     DESPESAS {
         int id PK
-        date dataReferencia
-        date dataMovimento
+        date data_referencia
+        date data_movimento
         string descricao
         int categoria_id FK
         int forma_pagamento_id FK 
-        float valor
+        decimal valor
         string observacao
         string status "Pago ou Previsto"
         int natureza_id FK        
@@ -104,11 +106,11 @@ erDiagram
     }
     RECEITAS {
         int id PK
-        date dataReferencia
-        date dataMovimento
+        date data_referencia
+        date data_movimento
         string descricao
-        int tipo_receitas_id FK 
-        float valor
+        int tipo_receita_id FK 
+        decimal valor
         string observacao
         string status "Recebido ou Previsto"    
     }
@@ -116,7 +118,7 @@ erDiagram
 
 ---
 
-## ⚙️ Como Executar o Projeto
+## Como Executar o Projeto
 
 1. **Clone o repositório:**
    ```bash
@@ -145,7 +147,7 @@ erDiagram
 
 ---
 
-## 🗺️ Próximos Passos (Roadmap)
+## Próximos Passos (Roadmap)
 
 - [ ] Implementação do bando de dados
 - [ ] Implementação do back end
@@ -156,6 +158,6 @@ erDiagram
 
 ---
 
-## 📄 Licença
+## Licença
 
 Este projeto está sob a licença **MIT**. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
