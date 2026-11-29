@@ -1,6 +1,6 @@
 from pathlib import Path
 from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base, sessionmake
+from sqlalchemy.orm import declarative_base, sessionmaker
 
 # Garante que a pasta 'data' exista na raiz do projeto
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
