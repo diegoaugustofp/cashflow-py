@@ -115,3 +115,26 @@ class ReceitaCreate(ReceitaBase):
 class ReceitaResponse(ReceitaBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+# ==========================================
+# SCHEMAS DE ATUALIZAÇÃO (PUT / PATCH)
+# ==========================================
+class DespesaUpdate(BaseModel):
+    data_referencia: Optional[date] = None
+    data_movimento: Optional[date] = None
+    descricao: Optional[str] = Field(default=None, max_length=255)
+    valor: Optional[Decimal] = Field(default=None, gt=0)
+    observacao: Optional[str] = Field(default=None, max_length=500)
+    status: Optional[Literal["Pago", "Previsto"]] = None
+    categoria_id: Optional[int] = None
+    forma_pagamento_id: Optional[int] = None
+    natureza_id: Optional[int] = None
+
+class ReceitaUpdate(BaseModel):
+    data_referencia: Optional[date] = None
+    data_movimento: Optional[date] = None
+    descricao: Optional[str] = Field(default=None, max_length=255)
+    valor: Optional[Decimal] = Field(default=None, gt=0)
+    observacao: Optional[str] = Field(default=None, max_length=500)
+    status: Optional[Literal["Recebido", "Previsto"]] = None
+    tipo_receita_id: Optional[int] = None
