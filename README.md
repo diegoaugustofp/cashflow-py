@@ -1,6 +1,8 @@
 # cashflow-py
 
-Sistema de gestão de despesas e receitas pessoais desenvolvido em **Python 3.10**. O projeto tem como objetivo auxiliar no acompanhamento da evolução financeira, promovendo a organização e a educação financeira por meio do controle de orçamentos e previsões.
+Sistema de gestão de despesas e receitas pessoais desenvolvido em **Python 3.14**. O projeto tem como objetivo auxiliar no acompanhamento da evolução financeira, promovendo a organização e a educação financeira por meio do controle de orçamentos e previsões.
+
+Não sou consultor financeiro: o que segue são as referências mais usadas e o que eu faria com elas.
 
 ---
 
@@ -11,6 +13,8 @@ Sistema de gestão de despesas e receitas pessoais desenvolvido em **Python 3.10
 - **Gestão de Orçamento:** Definição de teto de gastos mensais e validade por categoria (incluindo metas para investimentos, reservas e quitação de dívidas).
 - **Previsibilidade Financeira:** Separação entre lançamentos efetivados e previstos para projeção de fluxo de caixa.
 
+![Dashboard cashflow-py](docs/images/dashboard.png)
+![Dashboard cashflow-py](docs/images/dashboard_1.png)
 ---
 
 ## Tecnologias Utilizadas
@@ -27,36 +31,29 @@ Sistema de gestão de despesas e receitas pessoais desenvolvido em **Python 3.10
 ```
 cashflow-py/
 ├── docs/
-│   ├── arquitetura.md          # Suas decisões técnicas (ADR) e diagramas
-│   └── diagrama-er.mmd         # Arquivo opcional com o Mermaid isolado
+│   └── arquitetura.md          # Decisões arquiteturais (ADR) e fluxogramas
 ├── src/
-│   ├── backend/                # Toda a lógica da API (FastAPI)
+│   ├── __init__.py
+│   ├── backend/                # Camada de API e persistência (FastAPI + SQLAlchemy)
 │   │   ├── __init__.py
-│   │   ├── main.py             # Ponto de entrada da API FastAPI
 │   │   ├── database.py         # Conexão e sessão com o SQLite
-│   │   ├── models.py           # Tabelas do banco (SQLAlchemy / SQLModel)
-│   │   ├── schemas.py          # Validação de dados de entrada/saída (Pydantic)
-│   │   ├── crud.py             # Funções de leitura e escrita no banco
-│   │   └── routers/            # Rotas separadas por domínio
-│   │       ├── __init__.py
-│   │       ├── despesas.py
-│   │       ├── receitas.py
-│   │       └── categorias.py
-│   └── frontend/               # Interface visual (Streamlit)
-│       ├── app.py              # Página principal / Dashboard
-│       ├── api_client.py       # Funções que chamam os endpoints do FastAPI
-│       └── pages/              # Subpáginas automáticas do Streamlit
-│           ├── 1_Despesas.py
-│           ├── 2_Receitas.py
-│           └── 3_Configuracoes.py
+│   │   ├── main.py             # Ponto de entrada e rotas CRUD da API
+│   │   ├── models.py           # Modelos relacionais das tabelas
+│   │   ├── schemas.py          # Contratos de validação (Pydantic)
+│   │   └── seed.py             # Script de carga inicial de dados
+│   └── frontend/               # Interface visual e dashboards (Streamlit)
+│       ├── __init__.py
+│       ├── api_client.py       # Cliente HTTP (httpx) para consumo da API
+│       └── app.py              # Aplicação principal, gráficos e tabelas
 ├── tests/                      # Testes automatizados (Pytest)
-│   └── test_despesas.py
-├── data/                       # Pasta ignorada no Git para salvar o arquivo .db
-│   └── .gitkeep
+│   ├── __init__.py
+│   └── test_api.py             # Testes de integração do CRUD e validações
+├── data/                       # Diretório local do SQLite (ignorado no Git)
 ├── .gitignore
 ├── LICENSE
 ├── README.md
 └── requirements.txt
+
 ``` 
 
 
@@ -142,7 +139,7 @@ erDiagram
 
 4. **Inicialize o banco de dados**
    ```bash
-   uvicorn src.backend.main:app --reload
+   python -m src.backend.seed
    ```
 
 5. **Execute a aplicação:**
@@ -170,9 +167,9 @@ erDiagram
 - [X] Implementação do bando de dados
 - [X] Implementação do back end
 - [X] Implementação do front end
+- [X] Alertas de limite de orçamento por categoria
 - [ ] Implementação de relatórios gráficos de evolução mensal
 - [ ] Exportação de dados para CSV/Excel
-- [ ] Alertas de limite de orçamento por categoria
 
 ---
 
