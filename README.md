@@ -140,18 +140,36 @@ erDiagram
    pip install -r requirements.txt
    ```
 
-4. **Execute a aplicação:**
+4. **Inicialize o banco de dados**
    ```bash
-   python main.py
+   uvicorn src.backend.main:app --reload
    ```
+
+5. **Execute a aplicação:**
+
+   Para executar o backend
+      ```bash
+      uvicorn src.backend.main:app --reload
+      ```
+   
+   Para executar o frontend
+      ```bash
+      streamlit run src/frontend/app.py
+      ```
+
+6. **Execução dos testes**
+   ```bash
+   pytest -v
+   ```
+   
 
 ---
 
 ## Próximos Passos (Roadmap)
 
-- [ ] Implementação do bando de dados
-- [ ] Implementação do back end
-- [ ] Implementação do front end
+- [X] Implementação do bando de dados
+- [X] Implementação do back end
+- [X] Implementação do front end
 - [ ] Implementação de relatórios gráficos de evolução mensal
 - [ ] Exportação de dados para CSV/Excel
 - [ ] Alertas de limite de orçamento por categoria

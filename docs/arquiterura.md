@@ -1,4 +1,4 @@
-# 🏛️ Arquitetura do Sistema — cashflow-py
+# Arquitetura do Sistema — cashflow-py
 
 Este documento registra as decisões arquiteturais, a estrutura de componentes e o fluxo de dados do projeto.
 
@@ -44,3 +44,19 @@ flowchart LR
 Como a aplicação é dividida em dois serviços, a execução ocorre em dois processos paralelos:
 1. O servidor **Uvicorn** sobe a API FastAPI (ex: `http://localhost:8000`).
 2. O servidor **Streamlit** sobe a interface web (ex: `http://localhost:8501`), que realiza chamadas para a URL da API.
+
+## 4. Conventional Commits
+
+
+Tabela Rápida de Referência 
+
+
+|Prefixo	|Quando usar	                                            |Exemplo no seu projeto|
+|-----------|-----------------------------------------------------------|--------------------------------------------------------|
+|feat:	    |Nova funcionalidade ou arquivo de código principal	        |feat: cria modelos de despesas e receitas no sqlalchemy|
+|fix:	    |Correção de algum bug ou erro no código	                |fix: corrige relacionamento entre receitas e tipo_receita|
+|docs:	    |Alterações apenas em documentação (README, arquitetura.md)	|docs: atualiza diagrama er e decisoes de arquitetura|
+|chore:	    |Manutenção, .gitignore, pastas, renomeação	                |chore: configura gitignore e estrutura inicial|
+|build:	    |Dependências (requirements.txt) ou ferramentas de build	|build: adiciona fastapi, sqlalchemy e streamlit|
+|refactor:	|Melhoria no código sem mudar o comportamento	            |refactor: padroniza nomes das colunas para snake_case|
+|test:	    |Criação ou ajuste de testes automatizados (pytest)	        |test: adiciona testes unitarios para criacao de despesas|
