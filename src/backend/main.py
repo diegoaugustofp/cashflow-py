@@ -1,6 +1,7 @@
 from typing import Optional
 from fastapi import Depends, FastAPI, HTTPException, Query
 from sqlalchemy import extract
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import models, schemas
@@ -33,11 +34,19 @@ def health_check():
 # ==========================================
 # ROTAS AUXILIARES (Categorias, Formas, Natureza, Tipos)
 # ==========================================
+def _salvar_categoria(db: Session):
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Já existe uma categoria com esse nome")
+
+
 @app.post("/categorias/", response_model=schemas.CategoriaResponse, tags=["Configurações"])
 def criar_categoria(categoria: schemas.CategoriaCreate, db: Session = Depends(get_db)):
     db_categoria = models.Categoria(**categoria.model_dump())
     db.add(db_categoria)
-    db.commit()
+    _salvar_categoria(db)
     db.refresh(db_categoria)
     return db_categoria
 
@@ -47,11 +56,25 @@ def listar_categorias(db: Session = Depends(get_db)):
     return db.query(models.Categoria).all()
 
 
+@app.put("/categorias/{categoria_id}", response_model=schemas.CategoriaResponse, tags=["Configurações"])
+def atualizar_categoria(categoria_id: int, categoria: schemas.CategoriaCreate, db: Session = Depends(get_db)):
+    db_categoria = db.query(models.Categoria).filter(models.Categoria.id == categoria_id).first()
+    if not db_categoria:
+        raise HTTPException(status_code=404, detail="Categoria não encontrada")
+    for campo, valor in categoria.model_dump().items():
+        setattr(db_categoria, campo, valor)
+    _salvar_categoria(db)
+    db.refresh(db_categoria)
+    return db_categoria
+
+
 @app.delete("/categorias/{categoria_id}", tags=["Configurações"])
 def deletar_categoria(categoria_id: int, db: Session = Depends(get_db)):
     db_categoria = db.query(models.Categoria).filter(models.Categoria.id == categoria_id).first()
     if not db_categoria:
         raise HTTPException(status_code=404, detail="Categoria não encontrada")
+    if db_categoria.despesas:
+        raise HTTPException(status_code=409, detail="Categoria com despesas lançadas não pode ser excluída")
     db.delete(db_categoria)
     db.commit()
     return {"mensagem": "Categoria removida com sucesso"}

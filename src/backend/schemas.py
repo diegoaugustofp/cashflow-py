@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 # CATEGORIA
 # ==========================================
 class CategoriaBase (BaseModel):
-    nome: str = Field(...,max_length=100)
+    nome: str = Field(...,min_length=1,max_length=100)
     orcamento_mensal: Decimal = Field(default=Decimal("0.00"),ge=0)
     tipo: Optional[str] = Field(default=None, max_length=50)
     validade: Optional[date] = None

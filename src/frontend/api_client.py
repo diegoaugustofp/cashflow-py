@@ -34,6 +34,19 @@ class ApiClient:
     def listar_tipos_receita() -> list[dict]:
         return client.get("/tipos-receita/").json()
 
+    # --- CATEGORIAS ---
+    @staticmethod
+    def criar_categoria(dados: dict) -> httpx.Response:
+        return client.post("/categorias/", json=dados)
+
+    @staticmethod
+    def atualizar_categoria(categoria_id: int, dados: dict) -> httpx.Response:
+        return client.put(f"/categorias/{categoria_id}", json=dados)
+
+    @staticmethod
+    def deletar_categoria(categoria_id: int) -> httpx.Response:
+        return client.delete(f"/categorias/{categoria_id}")
+
     # --- DESPESAS ---
     @staticmethod
     def listar_despesas(mes: int = None, ano: int = None) -> list[dict]:

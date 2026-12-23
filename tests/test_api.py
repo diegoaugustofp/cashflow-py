@@ -131,3 +131,28 @@ def test_validacao_valor_negativo_bloqueado():
     }
     resp = client.post("/despesas/", json=despesa_invalida)
     assert resp.status_code == 422  # 422 Unprocessable Entity (Erro de validação)
+
+
+def test_editar_categoria_e_nome_duplicado():
+    a = client.post("/categorias/", json={"nome": "Lazer", "orcamento_mensal": 500}).json()
+    client.post("/categorias/", json={"nome": "Saúde", "orcamento_mensal": 300})
+
+    resp = client.put(f"/categorias/{a['id']}", json={"nome": "Viagens", "orcamento_mensal": 750})
+    assert resp.status_code == 200
+    assert resp.json()["orcamento_mensal"] == "750.00"
+
+    assert client.put(f"/categorias/{a['id']}", json={"nome": "Saúde"}).status_code == 409
+    assert client.post("/categorias/", json={"nome": "Saúde"}).status_code == 409
+    assert client.put("/categorias/999", json={"nome": "X"}).status_code == 404
+
+
+def test_excluir_categoria_com_despesa_bloqueado():
+    cat = client.post("/categorias/", json={"nome": "Alimentação"}).json()
+    forma = client.post("/formas-pagamento/", json={"nome": "Pix", "tipo": "Pix"}).json()
+    nat = client.post("/naturezas/", json={"nome": "Fixa"}).json()
+    client.post("/despesas/", json={
+        "data_referencia": "2026-12-01", "data_movimento": "2026-12-01",
+        "descricao": "Mercado", "valor": 10, "categoria_id": cat["id"],
+        "forma_pagamento_id": forma["id"], "natureza_id": nat["id"],
+    })
+    assert client.delete(f"/categorias/{cat['id']}").status_code == 409

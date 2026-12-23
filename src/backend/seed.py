@@ -35,9 +35,9 @@ def popular_banco():
             {"nome": "Financiamento Lote", "orcamento_mensal": Decimal("900.00"), "tipo": "Dívida", "validade": date(2028, 12, 31)},
         ]
 
-        for cat_data in categorias_iniciais:
-            existe = db.query(models.Categoria).filter_by(nome=cat_data["nome"]).first()
-            if not existe:
+        # Só popula tabela vazia: não recria o que o usuário renomeou ou excluiu
+        if db.query(models.Categoria).count() == 0:
+            for cat_data in categorias_iniciais:
                 db.add(models.Categoria(**cat_data))
 
         # 2. FORMAS DE PAGAMENTO INICIAIS
@@ -51,9 +51,9 @@ def popular_banco():
         ]
 
 
-        for forma_data in formas_iniciais:
-            existe = db.query(models.FormaPagamento).filter_by(nome=forma_data["nome"]).first()
-            if not existe:
+        # Só popula tabela vazia: não recria o que o usuário renomeou ou excluiu
+        if db.query(models.FormaPagamento).count() == 0:
+            for forma_data in formas_iniciais:
                 db.add(models.FormaPagamento(**forma_data))
 
         # 3. NATUREZAS INICIAIS
@@ -63,9 +63,9 @@ def popular_banco():
             {"nome": "Pontual"},
         ]
 
-        for nat_data in naturezas_iniciais:
-            existe = db.query(models.Natureza).filter_by(nome=nat_data["nome"]).first()
-            if not existe:
+        # Só popula tabela vazia: não recria o que o usuário renomeou ou excluiu
+        if db.query(models.Natureza).count() == 0:
+            for nat_data in naturezas_iniciais:
                 db.add(models.Natureza(**nat_data))
 
         # 4. TIPOS DE RECEITA INICIAIS
@@ -81,9 +81,9 @@ def popular_banco():
         ]
 
 
-        for tipo_data in tipos_receita_iniciais:
-            existe = db.query(models.TipoReceita).filter_by(nome=tipo_data["nome"]).first()
-            if not existe:
+        # Só popula tabela vazia: não recria o que o usuário renomeou ou excluiu
+        if db.query(models.TipoReceita).count() == 0:
+            for tipo_data in tipos_receita_iniciais:
                 db.add(models.TipoReceita(**tipo_data))
 
         # Salva todas as alterações no SQLite

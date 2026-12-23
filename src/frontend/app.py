@@ -83,7 +83,7 @@ st.divider()
 # ==========================================
 # ABAS DE NAVEGAÇÃO
 # ==========================================
-aba_dashboard, aba_despesas, aba_receitas = st.tabs(["📈 Dashboard & Orçamento", "💸 Despesas", "💵 Receitas"])
+aba_dashboard, aba_despesas, aba_receitas, aba_categorias = st.tabs(["📈 Dashboard & Orçamento", "💸 Despesas", "💵 Receitas", "🏷️ Categorias"])
 
 # --- ABA 1: DASHBOARD ---
 with aba_dashboard:
@@ -125,50 +125,51 @@ with aba_dashboard:
         )
         st.plotly_chart(fig, width="stretch")
 
-    #with col_lista_c:
-    st.subheader("Orçado x gasto por categoria (mês selecionado)")
-    # Cria o DataFrame da tabela
-    df_tabela = pd.DataFrame(dados_tabela)
+    if categorias:
+        #with col_lista_c:
+        st.subheader("Orçado x gasto por categoria (mês selecionado)")
+        # Cria o DataFrame da tabela
+        df_tabela = pd.DataFrame(dados_tabela)
 
-    # Calcula o % consumido (se orçamento > 0, faz a conta; senão, 0.0)
-    df_tabela["% Consumido"] = df_tabela.apply(
-        lambda linha: (linha["Gasto Realizado"] / linha["Orçamento Previsto"] * 100)
-        if linha["Orçamento Previsto"] > 0 else 0.0,
-        axis=1
-    )
-
-    df_tabela["Status"] = df_tabela["% Consumido"].apply(definir_alerta)
-
-    # 1. Calcula os totais gerais
-    total_orcado = df_tabela["Orçamento Previsto"].sum()
-    total_gasto = df_tabela["Gasto Realizado"].sum()
-    perc_total = (total_gasto / total_orcado * 100) if total_orcado > 0 else 0.0
-
-    # 2. Cria uma linha de resumo com a mesma estrutura de colunas
-    linha_total = pd.DataFrame([{
-        "Categoria": "TOTAL GERAL",
-        "Orçamento Previsto": total_orcado,
-        "Gasto Realizado": total_gasto,
-        "% Consumido": perc_total,
-        "Status": definir_alerta(perc_total),
-    }])
-
-    # 3. Junta a tabela original com a linha de total no final
-    df_tabela_final = pd.concat([df_tabela, linha_total], ignore_index=True)
-
-    if not categorias:
-        st.info("Nenhuma categoria registrada neste período.")
-    else:
-        st.dataframe(
-            df_tabela_final,
-            width="stretch",
-            hide_index=True,
-            column_config={
-                "Orçamento Previsto": st.column_config.NumberColumn(format="R$ %.2f"),
-                "Gasto Realizado": st.column_config.NumberColumn(format="R$ %.2f"),
-                "% Consumido": st.column_config.NumberColumn(format="%.1f%%"),
-            },
+        # Calcula o % consumido (se orçamento > 0, faz a conta; senão, 0.0)
+        df_tabela["% Consumido"] = df_tabela.apply(
+            lambda linha: (linha["Gasto Realizado"] / linha["Orçamento Previsto"] * 100)
+            if linha["Orçamento Previsto"] > 0 else 0.0,
+            axis=1
         )
+
+        df_tabela["Status"] = df_tabela["% Consumido"].apply(definir_alerta)
+
+        # 1. Calcula os totais gerais
+        total_orcado = df_tabela["Orçamento Previsto"].sum()
+        total_gasto = df_tabela["Gasto Realizado"].sum()
+        perc_total = (total_gasto / total_orcado * 100) if total_orcado > 0 else 0.0
+
+        # 2. Cria uma linha de resumo com a mesma estrutura de colunas
+        linha_total = pd.DataFrame([{
+            "Categoria": "TOTAL GERAL",
+            "Orçamento Previsto": total_orcado,
+            "Gasto Realizado": total_gasto,
+            "% Consumido": perc_total,
+            "Status": definir_alerta(perc_total),
+        }])
+
+        # 3. Junta a tabela original com a linha de total no final
+        df_tabela_final = pd.concat([df_tabela, linha_total], ignore_index=True)
+
+        if not categorias:
+            st.info("Nenhuma categoria registrada neste período.")
+        else:
+            st.dataframe(
+                df_tabela_final,
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "Orçamento Previsto": st.column_config.NumberColumn(format="R$ %.2f"),
+                    "Gasto Realizado": st.column_config.NumberColumn(format="R$ %.2f"),
+                    "% Consumido": st.column_config.NumberColumn(format="%.1f%%"),
+                },
+            )
 
 # --- ABA 2: DESPESAS ---
 
@@ -381,3 +382,73 @@ with aba_receitas:
                             st.rerun()
                         else:
                             st.error(f"Erro ao atualizar: {resp_edit_r.text}")
+
+# --- ABA 4: CATEGORIAS ---
+TIPOS_CATEGORIA = ["Vazio", "Dívida", "Investimento", "Reserva"]
+
+
+def formulario_categoria(chave, atual):
+    nome = st.text_input("Nome*", value=atual.get("nome", ""), max_chars=100, key=f"nome_{chave}")
+    orcamento = st.number_input("Orçamento mensal (R$)", min_value=0.0, value=float(atual.get("orcamento_mensal") or 0), step=50.0, format="%.2f", key=f"orc_{chave}")
+    tipo_atual = atual.get("tipo") or "Vazio"
+    opcoes = TIPOS_CATEGORIA if tipo_atual in TIPOS_CATEGORIA else TIPOS_CATEGORIA + [tipo_atual]
+    tipo = st.selectbox("Tipo", options=opcoes, index=opcoes.index(tipo_atual), key=f"tipo_{chave}")
+    validade = st.date_input(
+        "Validade (opcional)",
+        value=date.fromisoformat(atual["validade"]) if atual.get("validade") else None,
+        min_value=date(2000, 1, 1),
+        max_value=date(2100, 12, 31),
+        key=f"val_{chave}",
+    )
+    return {
+        "nome": nome.strip(),
+        "orcamento_mensal": orcamento,
+        "tipo": tipo,
+        "validade": str(validade) if validade else None,
+    }
+
+
+def concluir(resp, mensagem):
+    if resp.status_code == 200:
+        carregar_dados_auxiliares.clear()
+        st.session_state["aviso_categoria"] = mensagem
+        st.rerun()
+    elif resp.status_code == 409:
+        st.error(resp.json()["detail"])
+    else:
+        st.error(f"Erro: {resp.text}")
+
+
+with aba_categorias:
+    if "aviso_categoria" in st.session_state:
+        st.success(st.session_state.pop("aviso_categoria"))
+
+    col_nova, col_editar = st.columns(2)
+
+    with col_nova:
+        st.subheader("Nova Categoria")
+        with st.form("form_categoria_nova"):
+            dados = formulario_categoria("nova", {})
+            if st.form_submit_button("Criar Categoria", width="stretch"):
+                if not dados["nome"]:
+                    st.warning("Informe um nome.")
+                else:
+                    concluir(ApiClient.criar_categoria(dados), "Categoria criada!")
+
+    with col_editar:
+        st.subheader("Editar Categoria")
+        if not categorias:
+            st.info("Nenhuma categoria cadastrada.")
+        else:
+            por_id = {c["id"]: c for c in categorias}
+            cat_sel = st.selectbox("Categoria", options=list(por_id), format_func=lambda x: por_id[x]["nome"], key="categoria_editada")
+            with st.form(f"form_categoria_{cat_sel}"):
+                dados = formulario_categoria(cat_sel, por_id[cat_sel])
+                if st.form_submit_button("💾 Salvar Alterações", width="stretch"):
+                    if not dados["nome"]:
+                        st.warning("Informe um nome.")
+                    else:
+                        concluir(ApiClient.atualizar_categoria(cat_sel, dados), "Categoria atualizada!")
+            confirmar = st.checkbox("Confirmo a exclusão desta categoria", key=f"conf_{cat_sel}")
+            if st.button("🗑️ Excluir Categoria", disabled=not confirmar, width="stretch"):
+                concluir(ApiClient.deletar_categoria(cat_sel), "Categoria excluída!")
