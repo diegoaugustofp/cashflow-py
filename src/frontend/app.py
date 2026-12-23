@@ -1,3 +1,5 @@
+import hmac
+import os
 from datetime import date
 import pandas as pd
 import plotly.express as px
@@ -8,6 +10,21 @@ from api_client import ApiClient
 st.set_page_config(page_title="cashflow-py | Gestão Financeira", page_icon="💸", layout="wide")
 
 st.title("💸 cashflow-py — Gestão Financeira Pessoal")
+
+# Senha de acesso (variável de ambiente APP_PASSWORD). No Railway ela é obrigatória.
+senha_app = os.getenv("APP_PASSWORD", "")
+if not senha_app and os.getenv("RAILWAY_ENVIRONMENT_NAME"):
+    st.error("APP_PASSWORD não configurada. Acesso bloqueado.")
+    st.stop()
+if senha_app and not st.session_state.get("autenticado"):
+    tentativa = st.text_input("Senha", type="password")
+    if tentativa and hmac.compare_digest(tentativa.encode(), senha_app.encode()):
+        st.session_state["autenticado"] = True
+        st.rerun()
+    if tentativa:
+        st.error("Senha incorreta.")
+    st.stop()
+
 
 if not ApiClient.verificar_status():
     st.error("⚠️ O servidor Backend (FastAPI) está offline! Inicie-o no terminal com: `uvicorn src.backend.main:app --reload`")

@@ -18,9 +18,21 @@ def popular_banco():
             {"nome": "Moradia", "orcamento_mensal": Decimal("2500.00"), "tipo": "Vazio"},
             {"nome": "Alimentação", "orcamento_mensal": Decimal("1200.00"), "tipo": "Vazio"},
             {"nome": "Transporte", "orcamento_mensal": Decimal("600.00"), "tipo": "Vazio"},
+            {"nome": "Saúde", "orcamento_mensal": Decimal("600.00"), "tipo": "Vazio"},
+            {"nome": "Educação", "orcamento_mensal": Decimal("600.00"), "tipo": "Vazio"},
+            {"nome": "Lazer", "orcamento_mensal": Decimal("600.00"), "tipo": "Vazio"},
+            {"nome": "Assinaturas", "orcamento_mensal": Decimal("600.00"), "tipo": "Vazio"},
+            {"nome": "Cartão / Dívida", "orcamento_mensal": Decimal("600.00"), "tipo": "Dívida"},
+            {"nome": "Vestuário", "orcamento_mensal": Decimal("600.00"), "tipo": "Vazio"},
+            {"nome": "Imprevistos", "orcamento_mensal": Decimal("600.00"), "tipo": "Vazio"},
+            {"nome": "Investimentos", "orcamento_mensal": Decimal("600.00"), "tipo": "Investimento"},
+            {"nome": "Outros", "orcamento_mensal": Decimal("600.00"), "tipo": "Vazio"},
+            {"nome": "Manutenção (Casa, Carro)", "orcamento_mensal": Decimal("600.00"), "tipo": "Vazio"},
+            {"nome": "Taxa (IPTU,IPVA,Multas, etc)", "orcamento_mensal": Decimal("600.00"), "tipo": "Vazio"},
+            {"nome": "Consórcio", "orcamento_mensal": Decimal("600.00"), "tipo": "Dívida"},
             {"nome": "Reserva de Emergência", "orcamento_mensal": Decimal("1000.00"), "tipo": "Reserva"},
             {"nome": "Ações e FIIs", "orcamento_mensal": Decimal("800.00"), "tipo": "Investimento"},
-            {"nome": "Financiamento", "orcamento_mensal": Decimal("900.00"), "tipo": "Dívida", "validade": date(2028, 12, 31)},
+            {"nome": "Financiamento Lote", "orcamento_mensal": Decimal("900.00"), "tipo": "Dívida", "validade": date(2028, 12, 31)},
         ]
 
         for cat_data in categorias_iniciais:
@@ -34,7 +46,10 @@ def popular_banco():
             {"nome": "Cartão de Crédito", "tipo": "Crédito"},
             {"nome": "Boleto Bancário", "tipo": "Boleto"},
             {"nome": "Débito Automático", "tipo": "Débito"},
+            {"nome": "Dinheiro", "tipo": "Dinheiro"},
+            {"nome": "Transferência", "tipo": "Transferência"},
         ]
+
 
         for forma_data in formas_iniciais:
             existe = db.query(models.FormaPagamento).filter_by(nome=forma_data["nome"]).first()
@@ -45,7 +60,7 @@ def popular_banco():
         naturezas_iniciais = [
             {"nome": "Fixa"},
             {"nome": "Variável"},
-            {"nome": "Extraordinária"},
+            {"nome": "Pontual"},
         ]
 
         for nat_data in naturezas_iniciais:
@@ -56,10 +71,15 @@ def popular_banco():
         # 4. TIPOS DE RECEITA INICIAIS
         tipos_receita_iniciais = [
             {"nome": "Salário Mensal", "tipo": "Salário"},
-            {"nome": "Freelance / Projetos", "tipo": "Renda Extra"},
+            {"nome": "Freelance / Projetos", "tipo": "Freelance"},
+            {"nome": "Renda Extra", "tipo": "Renda Extra"},
             {"nome": "13º Salário", "tipo": "13º Salário"},
             {"nome": "Dividendos", "tipo": "Investimentos"},
+            {"nome": "Reembolso", "tipo": "Reembolso"},
+            {"nome": "Férias", "tipo": "Férias"},
+            {"nome": "Outros", "tipo": "Outros"},
         ]
+
 
         for tipo_data in tipos_receita_iniciais:
             existe = db.query(models.TipoReceita).filter_by(nome=tipo_data["nome"]).first()
