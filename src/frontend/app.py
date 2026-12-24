@@ -1,11 +1,16 @@
 import hmac
 import os
+import sqlite3
+import tempfile
+from contextlib import closing
 from datetime import date
+from pathlib import Path
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
 from api_client import ApiClient
+from restaurar import restaurar_banco
 
 st.set_page_config(page_title="cashflow-py | Gestão Financeira", page_icon="💸", layout="wide")
 
@@ -48,6 +53,48 @@ st.sidebar.header("📅 Período de Análise")
 hoje = date.today()
 mes_selecionado = st.sidebar.selectbox("Mês de Referência", options=list(range(1, 13)), index=hoje.month - 1)
 ano_selecionado = st.sidebar.number_input("Ano de Referência", min_value=2020, max_value=2050, value=hoje.year, step=1)
+
+BANCO = Path(__file__).resolve().parents[2] / "data" / "cashflow.db"
+
+
+def copia_do_banco() -> bytes:
+    """Cópia consistente do SQLite, mesmo com o app em uso."""
+    with tempfile.TemporaryDirectory() as pasta:
+        destino = Path(pasta) / "copia.db"
+        with closing(sqlite3.connect(BANCO)) as origem, closing(sqlite3.connect(destino)) as copia:
+            origem.backup(copia)
+        return destino.read_bytes()
+
+
+st.sidebar.divider()
+st.sidebar.header("💾 Backup")
+if st.sidebar.button("Preparar backup", width="stretch"):
+    st.sidebar.download_button(
+        "⬇️ Baixar banco de dados",
+        data=copia_do_banco(),
+        file_name=f"cashflow-{hoje:%Y-%m-%d}.db",
+        mime="application/octet-stream",
+        on_click="ignore",
+        width="stretch",
+    )
+
+with st.sidebar.expander("♻️ Restaurar banco"):
+    if "aviso_restauracao" in st.session_state:
+        st.success(st.session_state.pop("aviso_restauracao"))
+    arquivo = st.file_uploader("Arquivo .db", type=["db"])
+    confirmo = st.checkbox("Entendo que TODOS os dados atuais serão substituídos")
+    if st.button("Restaurar", disabled=not (arquivo and confirmo), width="stretch"):
+        try:
+            totais = restaurar_banco(arquivo.getvalue(), BANCO)
+        except ValueError as erro:
+            st.error(str(erro))
+        else:
+            carregar_dados_auxiliares.clear()
+            st.session_state["aviso_restauracao"] = (
+                f"Restaurado: {totais['despesas']} despesas, {totais['receitas']} receitas, "
+                f"{totais['categorias']} categorias."
+            )
+            st.rerun()
 
 categorias, formas_pagamento, naturezas, tipos_receita = carregar_dados_auxiliares()
 despesas = ApiClient.listar_despesas(mes=mes_selecionado, ano=ano_selecionado)
